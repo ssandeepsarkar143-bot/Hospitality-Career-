@@ -13,7 +13,10 @@ export default function Index() {
 
   useEffect(() => {
     if (!loading && user) {
-      router.replace('/home');
+      // Delay navigation to ensure layout is mounted
+      setTimeout(() => {
+        router.replace('/home');
+      }, 100);
     }
   }, [user, loading]);
 
