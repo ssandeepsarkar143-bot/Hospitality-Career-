@@ -51,16 +51,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (sessionId: string) => {
     try {
+      console.log('AuthContext - Login called with sessionId:', sessionId);
+      console.log('Backend URL:', BACKEND_URL);
+      
       const response = await axios.post(`${BACKEND_URL}/api/auth/session`, {}, {
         headers: { 'X-Session-ID': sessionId }
       });
       
+      console.log('AuthContext - Session response:', response.data);
+      
       const { user: userData, session_token } = response.data;
+      
+      console.log('AuthContext - Storing session token:', session_token);
       await AsyncStorage.setItem('session_token', session_token);
+      
       setSessionToken(session_token);
       setUser(userData);
-    } catch (error) {
-      console.error('Login failed:', error);
+      
+      console.log('AuthContext - Login successful, user:', userData);
+    } catch (error: any) {
+      console.error('AuthContext - Login failed:', error);
+      console.error('AuthContext - Error response:', error.response?.data);
       throw error;
     }
   };

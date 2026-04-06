@@ -14,17 +14,22 @@ export default function AuthCallback() {
     if (hasProcessed.current) return;
     hasProcessed.current = true;
 
-    handleCallback();
+    // Small delay to ensure component is mounted
+    setTimeout(() => {
+      handleCallback();
+    }, 200);
   }, []);
 
   const handleCallback = async () => {
     try {
-      // Extract session_id from URL fragment (hash)
-      // In Expo, this comes as a query param
+      console.log('Auth Callback - Params:', params);
+      
+      // Extract session_id from URL
       const sessionId = params.session_id as string;
       
       if (!sessionId) {
-        console.error('No session_id found');
+        console.error('No session_id found in callback URL');
+        console.log('Available params:', Object.keys(params));
         // Delay navigation to ensure layout is mounted
         setTimeout(() => {
           router.replace('/');
@@ -32,8 +37,13 @@ export default function AuthCallback() {
         return;
       }
 
+      console.log('Session ID received:', sessionId);
+      console.log('Calling login with session_id...');
+      
       // Exchange session_id for user data
       await login(sessionId);
+      
+      console.log('Login successful, navigating to home...');
       
       // Navigate to home with delay to ensure layout is ready
       setTimeout(() => {

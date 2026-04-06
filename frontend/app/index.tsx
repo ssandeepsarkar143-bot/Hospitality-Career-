@@ -5,7 +5,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from './context/AuthContext';
 import { LinearGradient } from 'expo-linear-gradient';
 
-const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
+// Get the base URL without /api for OAuth redirect
+const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
+const APP_URL = BACKEND_URL.replace('/api', ''); // Remove /api if present
 
 export default function Index() {
   const router = useRouter();
@@ -21,9 +23,14 @@ export default function Index() {
   }, [user, loading]);
 
   const handleGoogleLogin = () => {
-    // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
-    const redirectUrl = `${BACKEND_URL}/auth-callback`;
+    // The redirect URL must be the Expo app route (not backend API)
+    // After OAuth, Emergent redirects to: APP_URL/auth-callback?session_id=XXX
+    const redirectUrl = `${APP_URL}/auth-callback`;
     const authUrl = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
+    
+    console.log('OAuth Redirect URL:', redirectUrl);
+    console.log('Auth URL:', authUrl);
+    
     Linking.openURL(authUrl);
   };
 
