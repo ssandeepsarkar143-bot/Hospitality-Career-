@@ -1,21 +1,23 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, SafeAreaView, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from './context/AuthContext';
 import { LinearGradient } from 'expo-linear-gradient';
 
-// Get the base URL without /api for OAuth redirect
-const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
-const APP_URL = BACKEND_URL.replace('/api', ''); // Remove /api if present
+// CRITICAL: Use the exact preview URL for OAuth redirect
+const APP_URL = 'https://recruit-hospitality.preview.emergentagent.com';
 
 export default function Index() {
   const router = useRouter();
   const { user, loading } = useAuth();
+  const hasNavigated = useRef(false);
 
   useEffect(() => {
-    if (!loading && user) {
-      // Delay navigation to ensure layout is mounted
+    // Only navigate to home if user is logged in AND we haven't navigated yet
+    if (!loading && user && !hasNavigated.current) {
+      hasNavigated.current = true;
+      console.log('User is logged in, navigating to home:', user);
       setTimeout(() => {
         router.replace('/home');
       }, 100);

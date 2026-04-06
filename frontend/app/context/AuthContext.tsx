@@ -51,27 +51,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (sessionId: string) => {
     try {
-      console.log('AuthContext - Login called with sessionId:', sessionId);
+      console.log('🔐 AuthContext - Login START');
+      console.log('Session ID:', sessionId);
       console.log('Backend URL:', BACKEND_URL);
       
       const response = await axios.post(`${BACKEND_URL}/api/auth/session`, {}, {
         headers: { 'X-Session-ID': sessionId }
       });
       
-      console.log('AuthContext - Session response:', response.data);
+      console.log('✅ Backend response received:', response.data);
       
       const { user: userData, session_token } = response.data;
       
-      console.log('AuthContext - Storing session token:', session_token);
+      if (!session_token) {
+        throw new Error('No session_token in response');
+      }
+      
+      console.log('💾 Storing session token in AsyncStorage...');
       await AsyncStorage.setItem('session_token', session_token);
       
+      // Verify storage immediately
+      const verified = await AsyncStorage.getItem('session_token');
+      console.log('✅ Token storage verified:', verified === session_token);
+      
+      // Update context state
       setSessionToken(session_token);
       setUser(userData);
       
-      console.log('AuthContext - Login successful, user:', userData);
+      console.log('🎉 AuthContext - Login complete! User:', userData.email);
     } catch (error: any) {
-      console.error('AuthContext - Login failed:', error);
-      console.error('AuthContext - Error response:', error.response?.data);
+      console.error('❌ AuthContext - Login failed:', error.message);
+      console.error('Error response:', error.response?.data);
+      // Clear any partial state
+      await AsyncStorage.removeItem('session_token');
+      setSessionToken(null);
+      setUser(null);
       throw error;
     }
   };
